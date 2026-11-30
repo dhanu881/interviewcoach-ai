@@ -1,4 +1,4 @@
-import http from "https";
+import http from "http";
 import "dotenv/config";
 import {
   EndSensitivity,
@@ -35,7 +35,7 @@ const server = http.createServer((req, res) => {
 
 const wss = new WebSocketServer({ server });
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log(`InterviewCoach Relay Server listening on port ${PORT}`);
 });
 

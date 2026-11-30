@@ -156,8 +156,12 @@ export function useLiveInterview({
         });
         micStreamRef.current = micStream;
 
-        const baseWsUrl =
-          process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:3001";
+       const rawWsUrl =
+          process.env.NEXT_PUBLIC_WS_URL?.trim() || "ws://localhost:3001";
+        const baseWsUrl = rawWsUrl
+          .replace(/^https:\/\//i, "wss://")
+          .replace(/^http:\/\//i, "ws://")
+          .replace(/\/+$/, "");
         const query = new URLSearchParams({
           role: params.role,
           difficulty: params.difficulty,
@@ -204,13 +208,13 @@ export function useLiveInterview({
           }
         };
 
-        ws.onerror = () => {
+       ws.onerror = () => {
           setErrorMsg(
-            "Cannot reach relay-server at ws://localhost:3001. Is it running?"
+            `Cannot reach relay-server at ${baseWsUrl}. Open its https:// URL once to wake Render, then retry.`
           );
           setStatus("error");
         };
-
+        
         ws.onclose = () => {
           setStatus((prev) => (prev === "error" ? "error" : "idle"));
         };
